@@ -1,0 +1,167 @@
+﻿@model DosyaYonetimPortal.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Yönetici Paneli";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2>Yönetici Paneli</h2>
+        <p class="text-muted">Dosya Yönetim Portalı yönetim ekranına hoş geldiniz.</p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card shadow border-primary">
+                <div class="card-body text-center">
+                    <h5>Toplam Kullanıcı</h5>
+                    <h2 class="text-primary">@Model.UserCount</h2>
+                    <p class="text-muted">Kayıtlı kullanıcı sayısı</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow border-success">
+                <div class="card-body text-center">
+                    <h5>Toplam Dosya</h5>
+                    <h2 class="text-success">@Model.FileCount</h2>
+                    <p class="text-muted">Yüklenen dosya sayısı</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow border-warning">
+                <div class="card-body text-center">
+                    <h5>Toplam Klasör</h5>
+                    <h2 class="text-warning">@Model.FolderCount</h2>
+                    <p class="text-muted">Oluşturulan klasör sayısı</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow mt-4">
+        <div class="card-header bg-dark text-white">
+            Gerçek Zamanlı Dosya Bildirimleri
+        </div>
+
+        <div class="card-body">
+
+            <div id="signalrStatus" class="alert alert-info">
+                SignalR bağlantısı kuruluyor...
+            </div>
+
+            <ul id="notificationList" class="list-group"></ul>
+
+            <div id="emptyMessage" class="alert alert-secondary mt-2">
+                Henüz yeni dosya yüklenmedi.
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card shadow mt-4">
+        <div class="card-header bg-dark text-white">
+            Yönetim İşlemleri
+        </div>
+
+        <div class="card-body">
+            <p>Yönetici panelinden sistemdeki genel bilgileri takip edebilirsiniz.</p>
+
+            <a asp-controller="Admin"
+               asp-action="Users"
+               class="btn btn-primary">
+                Kullanıcıları Görüntüle
+            </a>
+
+            <a asp-controller="Admin"
+               asp-action="AllFiles"
+               class="btn btn-success">
+                Tüm Dosyaları Görüntüle
+            </a>
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Ana Sayfaya Dön
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@10.0.0/dist/browser/signalr.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const statusBox = document.getElementById("signalrStatus");
+        const notificationList = document.getElementById("notificationList");
+        const emptyMessage = document.getElementById("emptyMessage");
+
+        if (!statusBox || !notificationList || !emptyMessage) {
+            return;
+        }
+
+        if (typeof signalR === "undefined") {
+            statusBox.textContent = "SignalR kütüphanesi yüklenemedi.";
+            statusBox.className = "alert alert-danger";
+            return;
+        }
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/adminHub")
+            .withAutomaticReconnect()
+            .build();
+
+        connection.on("FileUploaded", function (data) {
+
+            emptyMessage.style.display = "none";
+
+            const item = document.createElement("li");
+            item.className = "list-group-item";
+
+            const fileName = document.createElement("strong");
+            fileName.textContent = "Dosya: " + data.fileName;
+
+            const userName = document.createElement("div");
+            userName.textContent = "Yükleyen kullanıcı: " + data.userName;
+
+            const date = document.createElement("small");
+            date.className = "text-muted";
+            date.textContent = "Yüklenme zamanı: " + data.uploadedAt;
+
+            item.appendChild(fileName);
+            item.appendChild(userName);
+            item.appendChild(date);
+
+            notificationList.prepend(item);
+        });
+
+        connection.onreconnecting(function () {
+            statusBox.textContent = "SignalR bağlantısı yeniden kuruluyor...";
+            statusBox.className = "alert alert-warning";
+        });
+
+        connection.onreconnected(function () {
+            statusBox.textContent = "SignalR bağlantısı aktif.";
+            statusBox.className = "alert alert-success";
+        });
+
+        connection.start()
+            .then(function () {
+                statusBox.textContent = "SignalR bağlantısı başarılı. Canlı bildirimler açık.";
+                statusBox.className = "alert alert-success";
+            })
+            .catch(function (error) {
+                statusBox.textContent = "SignalR bağlantı hatası: " + error.message;
+                statusBox.className = "alert alert-danger";
+            });
+
+    });
+</script>

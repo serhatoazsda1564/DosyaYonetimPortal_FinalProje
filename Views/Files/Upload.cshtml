@@ -1,0 +1,73 @@
+﻿@model DosyaYonetimPortal.ViewModels.FileUploadViewModel
+
+@{
+    ViewData["Title"] = "Dosya Yükle";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Dosya Yükle</h3>
+                </div>
+
+                <div class="card-body">
+                    <form asp-controller="Files"
+                          asp-action="Upload"
+                          method="post"
+                          enctype="multipart/form-data">
+
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="UploadedFile" class="form-label">
+                                Yüklenecek Dosyayı Seç
+                            </label>
+
+                            <input type="file"
+                                   asp-for="UploadedFile"
+                                   id="uploadedFile"
+                                   class="form-control"
+                                   required />
+                            <span asp-validation-for="UploadedFile" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="folderId" class="form-label">
+                                Dosyanın Kaydedileceği Klasör
+                            </label>
+
+                            <select asp-for="FolderId" id="folderId" class="form-select">
+                                <option value="">Ana Klasör</option>
+
+                                @foreach (var folder in Model.Folders)
+                                {
+                                    <option value="@folder.Id">@folder.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <p class="text-muted">
+                            En fazla 50 MB boyutunda dosya yükleyebilirsiniz.
+                        </p>
+
+                        <button type="submit" class="btn btn-primary">
+                            Dosyayı Yükle
+                        </button>
+
+                        <a asp-controller="Files"
+                           asp-action="Index"
+                           class="btn btn-secondary">
+                            Geri Dön
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

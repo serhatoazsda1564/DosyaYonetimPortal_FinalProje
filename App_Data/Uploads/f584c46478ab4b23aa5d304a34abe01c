@@ -1,0 +1,45 @@
+2. Hocanın sorabileceği sorular ve cevapları
+Bunları öğrenirsen temel soruların çoğuna cevap verebilirsin.
+
+Soru 1: n8n nedir?
+
+Cevap: n8n, farklı uygulamaları ve servisleri birbirine bağlayarak otomasyon oluşturmamızı sağlayan bir iş akışı otomasyon platformudur.
+
+Soru 2: Neden n8n'i seçtin?
+
+Cevap: Kod yazmadan veya az kod yazarak farklı servisleri birbirine bağlayabildiğim için seçtim. Ayrıca API entegrasyonları yapabiliyor.
+
+Soru 3: Projenin amacı nedir?
+
+Cevap: Antalya'nın hava durumu bilgilerini otomatik olarak alıp Telegram üzerinden kullanıcıya göndermek.
+
+Soru 4: API nedir?
+
+Cevap: Farklı yazılımların birbiriyle iletişim kurmasını sağlayan arayüzdür. Ben projemde hava durumu verilerini almak için API kullandım.
+
+Soru 5: HTTP Request ne işe yarar?
+
+Cevap: İnternetteki bir servise istek göndererek veri almamızı veya göndermemizi sağlar. Ben GET isteğiyle hava durumu verilerini aldım.
+
+Soru 6: Schedule Trigger ne işe yarar?
+
+Cevap: Otomasyonun belirlediğimiz zamanlarda otomatik olarak başlamasını sağlar. Ben her gün saat 09.00 olarak ayarladım.
+
+Soru 7: Telegram botunu neden kullandın?
+
+Cevap: Otomatik elde ettiğim hava durumu bilgilerini kullanıcıya anlık olarak iletmek için kullandım.
+
+Soru 8: Code node ne işe yarıyor?
+
+Cevap: JavaScript kodu çalıştırarak API'den gelen verileri düzenliyor ve Telegram'a gönderilecek mesajı oluşturuyor.
+
+Soru 9: Projede hangi hava durumu servisini kullandın?
+
+Cevap: Open-Meteo kullandım. Antalya'nın koordinatlarını göndererek sıcaklık, nem ve hissedilen sıcaklık bilgilerini aldım.
+
+Soru 10: Projenin avantajı nedir?
+
+Cevap: Kullanıcının her gün hava durumunu manuel olarak kontrol etmesine gerek kalmıyor. Sistem otomatik olarak bildirim gönderiyor.
+3. Hocanın karşısında projeni nasıl anlatacaksın?
+Şu anlatımı kendi cümlelerinle öğren:
+Ben projemde n8n kullanarak otomatik hava durumu bildirim sistemi geliştirdim. Sistem her gün saat 09.00'da otomatik olarak çalışıyor. İlk olarak HTTP Request aracılığıyla Open-Meteo API'sinden Antalya'nın hava durumu bilgilerini alıyorum. Daha sonra Code node içerisinde JavaScript kullanarak gelen verileri düzenliyorum. Son aşamada Telegram botu aracılığıyla hazırlanan hava durumu mesajını kendi Telegram hesabıma gönderiyorum. Böylece herhangi bir manuel işlem yapmadan günlük hava durumu bilgilerini alabiliyorum.

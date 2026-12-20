@@ -1,0 +1,118 @@
+﻿@model DosyaYonetimPortal.ViewModels.AdminAllFilesViewModel
+
+@{
+    ViewData["Title"] = "Tüm Dosyalar";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Tüm Dosyalar</h2>
+            <p class="text-muted">
+                Sisteme yüklenen bütün kullanıcı dosyalarını buradan görüntüleyebilirsiniz.
+            </p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Yönetim Paneline Dön
+        </a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h5>Toplam Dosya: @Model.TotalFiles</h5>
+
+            <form asp-action="AllFiles" method="get"
+                  class="d-flex gap-2 mt-3">
+
+                <input type="text"
+                       name="searchTerm"
+                       value="@ViewBag.SearchTerm"
+                       class="form-control"
+                       placeholder="Dosya adı veya kullanıcı adı ara..." />
+
+                <button type="submit" class="btn btn-primary">
+                    Ara
+                </button>
+
+                <a asp-action="AllFiles" class="btn btn-secondary">
+                    Temizle
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-dark text-white">
+            Sistemdeki Dosyalar
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-striped table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Dosya Adı</th>
+                            <th>Yükleyen Kullanıcı</th>
+                            <th>Klasör</th>
+                            <th>Boyut</th>
+                            <th>Yüklenme Tarihi</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.Files.Any())
+                        {
+                            @foreach (var file in Model.Files)
+                            {
+                                <tr>
+                                    <td>@file.OriginalFileName</td>
+                                    <td>@file.UserName</td>
+                                    <td>@file.FolderName</td>
+                                    <td>
+                                        @(file.Size < 1024 * 1024
+                                            ? $"{file.Size / 1024.0:F2} KB"
+                                            : $"{file.Size / (1024.0 * 1024.0):F2} MB")
+                                    </td>
+                                    <td>
+                                        @file.UploadedAt.ToString("dd.MM.yyyy HH:mm")
+                                    </td>
+                                    <td>
+                                        <a asp-action="DownloadFile"
+                                           asp-route-id="@file.Id"
+                                           class="btn btn-success btn-sm">
+                                            İndir
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    Dosya bulunamadı.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>

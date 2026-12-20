@@ -1,0 +1,199 @@
+@model DosyaYonetimPortal.ViewModels.FileListViewModel
+
+@{
+    ViewData["Title"] = "Dosyalarım";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Dosyalarım</h2>
+
+        <a asp-controller="Files" asp-action="Upload" class="btn btn-primary">
+            Dosya Yükle
+        </a>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Yüklediğim Dosyalar</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="mb-3">
+                <label for="fileSearch" class="form-label">Dosya Ara</label>
+                <input type="text"
+                       id="fileSearch"
+                       class="form-control"
+                       placeholder="Dosya adını yazın..." />
+                <small class="text-muted">
+                    Yazdıkça dosyalar otomatik filtrelenir.
+                </small>
+            </div>
+
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Dosya Adı</th>
+                        <th>Klasör</th>
+                        <th>Boyut</th>
+                        <th>Yüklenme Tarihi</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody id="fileTableBody">
+                    @foreach (var file in Model.Files)
+                    {
+                        <tr>
+                            <td>@file.OriginalFileName</td>
+                            <td>@file.FolderName</td>
+                            <td>@((file.Size / 1024.0).ToString("N2")) KB</td>
+                            <td>@file.UploadedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                <a asp-controller="Files"
+                                   asp-action="Download"
+                                   asp-route-id="@file.Id"
+                                   class="btn btn-success btn-sm">
+                                    İndir
+                                </a>
+
+                                <form asp-controller="Files"
+                                      asp-action="Delete"
+                                      asp-route-id="@file.Id"
+                                      method="post"
+                                      style="display:inline">
+
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm"
+                                            onclick="return confirm('Bu dosyayı silmek istediğinize emin misiniz?')">
+                                        Sil
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div id="noFilesMessage"
+                 class="alert alert-info"
+                 style="display:none">
+                Aramanızla eşleşen dosya bulunamadı.
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<form id="antiForgeryForm" method="post" style="display:none">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById("fileSearch");
+        const tableBody = document.getElementById("fileTableBody");
+        const noFilesMessage = document.getElementById("noFilesMessage");
+
+        searchInput.addEventListener("input", async function () {
+            const term = searchInput.value;
+
+            try {
+                const response = await fetch(
+                    '@Url.Action("Search", "Files")?term=' + encodeURIComponent(term)
+                );
+
+                if (!response.ok) {
+                    throw new Error("Arama işlemi başarısız.");
+                }
+
+                const files = await response.json();
+
+                tableBody.replaceChildren();
+
+                if (files.length === 0) {
+                    noFilesMessage.style.display = "block";
+                    return;
+                }
+
+                noFilesMessage.style.display = "none";
+
+                const token = document.querySelector(
+                    '#antiForgeryForm input[name="__RequestVerificationToken"]'
+                ).value;
+
+                files.forEach(file => {
+                    const row = document.createElement("tr");
+
+                    const nameCell = document.createElement("td");
+                    nameCell.textContent = file.originalFileName;
+
+                    const folderCell = document.createElement("td");
+                    folderCell.textContent = file.folderName;
+
+                    const sizeCell = document.createElement("td");
+                    sizeCell.textContent =
+                        (file.size / 1024).toFixed(2) + " KB";
+
+                    const dateCell = document.createElement("td");
+                    dateCell.textContent = file.uploadedAt;
+
+                    const actionsCell = document.createElement("td");
+
+                    const downloadLink = document.createElement("a");
+                    downloadLink.href =
+                        '@Url.Action("Download", "Files")' +
+                        '?id=' + encodeURIComponent(file.id);
+                    downloadLink.className = "btn btn-success btn-sm";
+                    downloadLink.textContent = "İndir";
+
+                    const deleteForm = document.createElement("form");
+                    deleteForm.method = "post";
+                    deleteForm.action = '@Url.Action("Delete", "Files")';
+                    deleteForm.style.display = "inline";
+
+                    const idInput = document.createElement("input");
+                    idInput.type = "hidden";
+                    idInput.name = "id";
+                    idInput.value = file.id;
+
+                    const tokenInput = document.createElement("input");
+                    tokenInput.type = "hidden";
+                    tokenInput.name = "__RequestVerificationToken";
+                    tokenInput.value = token;
+
+                    const deleteButton = document.createElement("button");
+                    deleteButton.type = "submit";
+                    deleteButton.className = "btn btn-danger btn-sm";
+                    deleteButton.textContent = "Sil";
+
+                    deleteForm.addEventListener("submit", function (event) {
+                        if (!confirm("Bu dosyayı silmek istediğinize emin misiniz?")) {
+                            event.preventDefault();
+                        }
+                    });
+
+                    deleteForm.appendChild(idInput);
+                    deleteForm.appendChild(tokenInput);
+                    deleteForm.appendChild(deleteButton);
+
+                    actionsCell.appendChild(downloadLink);
+                    actionsCell.appendChild(document.createTextNode(" "));
+                    actionsCell.appendChild(deleteForm);
+
+                    row.appendChild(nameCell);
+                    row.appendChild(folderCell);
+                    row.appendChild(sizeCell);
+                    row.appendChild(dateCell);
+                    row.appendChild(actionsCell);
+
+                    tableBody.appendChild(row);
+                });
+            }
+            catch (error) {
+                alert("Arama sırasında bir hata oluştu.");
+            }
+        });
+    </script>
+}
